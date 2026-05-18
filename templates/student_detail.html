@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ student.username }}'s Profile</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --text: #2c3e50;
+      --card-bg: #ffffff;
+      --border: #e0e0e0;
+      --btn-bg: #3b82f6;
+      --btn-hover: #2563eb;
+      --secondary: #6c757d;
+      --secondary-hover: #5a6268;
+    }
+
+    body.dark-mode {
+      --bg: #121212;
+      --text: #f1f1f1;
+      --card-bg: #1e1e1e;
+      --border: #333;
+      --btn-bg: #3b82f6;
+      --btn-hover: #1d4ed8;
+      --secondary: #444;
+      --secondary-hover: #333;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 40px;
+      transition: all 0.3s ease;
+    }
+
+    .container {
+      max-width: 700px;
+      background-color: var(--card-bg);
+      margin: auto;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+      border: 1px solid var(--border);
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .profile-header img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 25px;
+      border: 4px solid var(--btn-bg);
+    }
+
+    .profile-header h2 {
+      font-size: 28px;
+      color: var(--text);
+    }
+
+    .badge {
+      background-color: var(--btn-bg);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-left: 10px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .info-grid p {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .info-grid p strong {
+      color: var(--text);
+    }
+
+    .form-section {
+      background-color: var(--bg);
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .form-section h3 {
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    input[type="file"] {
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background-color: var(--btn-bg);
+      color: white;
+      padding: 10px 20px;
+      font-size: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .btn.secondary {
+      background-color: var(--secondary);
+    }
+
+    .btn.secondary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    .toggle-mode {
+      position: absolute;
+      top: 20px;
+      right: 40px;
+    }
+
+    .preview-img {
+      display: none;
+      width: 120px;
+      height: 120px;
+      border-radius: 10px;
+      object-fit: cover;
+      margin-top: 10px;
+      border: 2px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .profile-header img {
+        margin-right: 0;
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="btn toggle-mode" onclick="toggleDarkMode()">🌙 Toggle Mode</button>
+
+  <div class="container">
+    <div class="profile-header">
+      <img src="{{ student.image_url or '/static/default.png' }}" alt="{{ student.username }}">
+      <div>
+        <h2>
+          {{ student.username }}
+          {% if student.is_admin %}
+            <span class="badge">Admin</span>
+          {% else %}
+            <span class="badge">Student</span>
+          {% endif %}
+        </h2>
+        <p style="font-size: 14px; color: gray;">
+          Joined: {{ student.created_at.strftime('%Y-%m-%d') if student.created_at else 'N/A' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <p><strong>Email:</strong> {{ student.email }}</p>
+      <p><strong>Department:</strong> {{ student.department }}</p>
+      <p><strong>Matric Number:</strong> {{ student.matric_number }}</p>
+      <p><strong>Registration Number:</strong> {{ student.registration_number }}</p>
+      <p><strong>Hall:</strong> {{ student.hall }}</p>
+    </div>
+
+    <div class="form-section">
+      <h3>Upload New Face Image</h3>
+      <form action="{{ url_for('upload_student_image', student_id=student._id) }}" method="POST" enctype="multipart/form-data">
+        <input type="file" name="image" accept="image/*" onchange="previewImage(event)" required>
+        <img class="preview-img" id="imagePreview">
+        <br>
+        <button type="submit" class="btn">Upload Image</button>
+      </form>
+    </div>
+
+    <div style="margin-top: 30px;">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn secondary">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+    }
+
+    function previewImage(event) {
+      const img = document.getElementById('imagePreview');
+      img.src = URL.createObjectURL(event.target.files[0]);
+      img.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

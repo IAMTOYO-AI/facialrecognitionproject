@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Facial Recognition Attendance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <style>
+    .btn {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 12px 24px;
+      background-color: #28a745;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      border-radius: 8px;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #218838;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f5f5f5;
+      padding: 30px;
+    }
+
+    video {
+      border: 2px solid #28a745;
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 18px;
+      color: #555;
+    }
+
+    #captureBtn {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    #captureBtn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Facial Recognition Attendance</h1>
+
+  <video id="video" autoplay playsinline></video><br>
+  <button id="captureBtn" disabled>📸 Capture & Submit</button>
+  <p id="status">Loading camera...</p>
+  <div id="loader" style="display:none;">Loading...</div>
+
+  <!-- Safely check if current_user exists and provide a default -->
+  <a href="{{ url_for('student_dashboard') if current_user.get('is_admin', False) == False else url_for('admin_dashboard') }}" class="btn">
+    ⬅ Back to Dashboard
+  </a>
+
+  <script>
+    const video = document.getElementById('video');
+    const captureBtn = document.getElementById('captureBtn');
+    const statusEl = document.getElementById('status');
+    const loader = document.getElementById('loader');
+
+    // Ask for webcam access
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+        captureBtn.disabled = false;
+        statusEl.textContent = "Camera ready. Click capture.";
+      })
+      .catch(err => {
+        console.error("Camera access denied:", err);
+        statusEl.textContent = "❌ Camera access denied. Please enable it.";
+      });
+
+    // Handle capture & submit
+    captureBtn.addEventListener('click', () => {
+      loader.style.display = 'block';
+      statusEl.textContent = "Submitting...";
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(async blob => {
+        const formData = new FormData();
+        formData.append("image", blob, "capture.jpg");
+
+        try {
+          const res = await fetch("/recognize", {
+            method: "POST",
+            body: formData
+          });
+          const data = await res.json();
+          loader.style.display = 'none';
+
+          if (data.status === "success") {
+            statusEl.textContent = `✅ Welcome, ${data.name}`;
+          } else if (data.status === "not_authorized") {
+            statusEl.textContent = "❌ Face does not match your account.";
+          } else if (data.status === "no_face") {
+            statusEl.textContent = "❌ No face detected.";
+          } else if (data.status === "unsupported_image") {
+            statusEl.textContent = "❌ Unsupported image type.";
+          } else {
+            statusEl.textContent = "❌ Error: " + (data.message || data.status);
+          }
+        } catch (err) {
+          loader.style.display = 'none';
+          statusEl.textContent = "❌ Can't connect to server.";
+          console.error(err);
+        }
+      }, 'image/jpeg');
+    });
+  </script>
+</body>
+</html>

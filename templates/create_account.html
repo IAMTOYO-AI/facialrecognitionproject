@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register - Facial Attendance</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #eaf1f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .register-card {
+      background: #f1f5fb;
+      border-radius: 20px;
+      padding: 50px 40px;
+      box-shadow: 8px 8px 16px #cdd5df,
+                  -8px -8px 16px #ffffff;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #1f2937;
+      font-size: 26px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #eaf1f8;
+      box-shadow: inset 6px 6px 12px #d1d9e6,
+                  inset -6px -6px 12px #ffffff;
+      font-size: 14px;
+      color: #333;
+      transition: all 0.2s ease-in-out;
+    }
+
+    input:focus, select:focus {
+      box-shadow: inset 2px 2px 6px #d1d9e6,
+                  inset -2px -2px 6px #ffffff;
+      outline: none;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    button {
+      grid-column: span 2;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background-color: #2563eb;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    button:hover {
+      background-color: #1e40af;
+    }
+
+    .login-link {
+      grid-column: span 2;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .login-link a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .flash-message {
+      grid-column: span 2;
+      text-align: center;
+      color: red;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: span 1;
+      }
+
+      button {
+        grid-column: span 1;
+      }
+
+      .login-link {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="register-card">
+    <h2>Create an Account</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="flash-message">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+
+      <input type="password" name="password" placeholder="Password" required>
+
+      <select name="hall" required>
+        <option value="" disabled selected>Select Hall</option>
+        <option value="Joseph Hall">Joseph</option>
+        <option value="Paul Hall">Paul</option>
+        <option value="John Hall">John</option>
+        <option value="Peter Hall">Peter</option>
+        <option value="Daniel Hall">Daniel</option>
+        <option value="Dorcas Hall">Dorcas</option>
+        <option value="Lydia Hall">Lydia</option>
+        <option value="Deborah Hall">Deborah</option>
+        <option value="Esther Hall">Esther</option>
+        <option value="Mary Hall">Mary</option>
+      </select>
+
+      <select name="department" required>
+        <option value="" disabled selected>Select Department</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Physics">Physics</option>
+        <option value="Statistics">Statistics</option>
+      </select>
+
+      <select name="College" required>
+        <option value="" disabled selected>Select College</option>
+        <option value="Science and Technology">Science and Technology</option>
+        <option value="Management and Social Sciences">Management and Social Sciences</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Leadership and Development Studies">Leadership and Development Studies</option>
+      </select>
+
+      <input type="text" name="matric_number" placeholder="Matric Number" required>
+      <input type="text" name="registration_number" placeholder="Registration Number" required>
+
+      <button type="submit">Get Started</button>
+
+      <div class="login-link">
+        Already have an account? <a href="/login">Log in</a>
+      </div>
+    </form>
+  </div>
+
+</body>
+</html>
